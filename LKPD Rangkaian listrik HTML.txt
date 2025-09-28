@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LKPD - Rangkaian Listrik (Seri, Paralel, Campuran)</title>
+  <style>
+    :root{--accent:#0b78d1;--bg:#f7f9fc;--card:#ffffff;--meter:#e67e22}
+    body{font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;background:var(--bg);margin:0;color:#0b2540}
+    header{background:linear-gradient(90deg,#0b78d1 0%,#0b5aa8 100%);color:white;padding:18px}
+    .container{max-width:1100px;margin:18px auto;padding:16px}
+    .card{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 6px 18px rgba(8,24,48,0.08);margin-bottom:16px}
+    h1{margin:0;font-size:20px}
+    .row{display:flex;gap:16px;flex-wrap:wrap}
+    .col{flex:1 1 320px}
+    .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    label{font-size:13px}
+    input[type=range]{width:160px}
+    svg{width:100%;height:260px;border:1px dashed rgba(11,39,70,0.06);background:linear-gradient(180deg,rgba(11,39,70,0.02),transparent)}
+    .small{font-size:13px;color:#234}
+    .worksheet{line-height:1.5}
+    button{background:var(--accent);color:white;border:none;padding:8px 12px;border-radius:8px;cursor:pointer}
+    button.secondary{background:#e6eef9;color:var(--accent)}
+    .flex-between{display:flex;justify-content:space-between;align-items:center}
+    .value{font-weight:700}
+    .questions li{margin-bottom:8px}
+    footer{font-size:13px;color:#556;opacity:.9;padding:8px;text-align:center}
+    @media (max-width:720px){svg{height:220px}}
+    .resistor{fill:none;stroke:#333;stroke-width:3}
+    .wire{stroke:#555;stroke-width:2;fill:none}
+    .meter-circle{stroke:var(--meter);stroke-width:2;fill:#fff}
+    .meter-text{font-size:12px;fill:var(--meter);font-weight:600;text-anchor:middle;dominant-baseline:middle}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container flex-between">
+      <h1>LKPD: Rangkaian Listrik — Seri, Paralel, Campuran</h1>
+      <div class="small">Instruksi interaktif & animasi • Siap cetak</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Tujuan Pembelajaran</h2>
+      <ul class="worksheet">
+        <li>Mengidentifikasi perbedaan rangkaian seri, paralel, dan campuran.</li>
+        <li>Menghitung arus, tegangan, dan hambatan sederhana pada tiap jenis rangkaian.</li>
+        <li>Mengamati aliran arus melalui animasi interaktif.</li>
+      </ul>
+    </section>
+
+    <section class="card row">
+      <div class="col">
+        <h3>Kontrol Animasi</h3>
+        <div class="controls">
+          <button id="playBtn">Mainkan</button>
+          <button id="pauseBtn" class="secondary">Jeda</button>
+          <label class="small">Kecepatan</label>
+          <input id="speed" type="range" min="0.2" max="3" step="0.1" value="1">
+          <label class="small">Tegangan (V)</label>
+          <input id="voltage" type="number" value="12" min="0" style="width:80px">
+        </div>
+      </div>
+
+      <div class="col">
+        <h3>Nilai Komponen (ubah jika perlu)</h3>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div>
+            <label>R1 (Ω)</label><br>
+            <input id="r1" type="number" value="10" min="0.1" step="0.1" style="width:90px">
+          </div>
+          <div>
+            <label>R2 (Ω)</label><br>
+            <input id="r2" type="number" value="20" min="0.1" step="0.1" style="width:90px">
+          </div>
+          <div>
+            <label>R3 (Ω)</label><br>
+            <input id="r3" type="number" value="30" min="0.1" step="0.1" style="width:90px">
+          </div>
+        </div>
+        <div style="height:8px"></div>
+        <div class="small">Hasil perhitungan (otomatis):</div>
+        <div class="card" style="padding:10px;margin-top:8px">
+          <div>Rangkaian Seri: <span id="serI" class="value">—</span> A</div>
+          <div>Rangkaian Paralel: I_total = <span id="parItot" class="value">—</span> A</div>
+          <div>Rangkaian Campuran: I_total = <span id="mixItot" class="value">—</span> A</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Animasi Rangkaian</h2>
+      <div class="row">
+        <div class="col card">
+          <h4>Rangkaian Seri</h4>
+          <svg id="seriSVG" viewBox="0 0 600 220" aria-label="Rangkaian seri">
+            <path d="M40 110 H140" class="wire"/>
+            <rect x="140" y="90" width="40" height="40" class="resistor"/>
+            <path d="M180 110 H280" class="wire"/>
+            <rect x="280" y="90" width="40" height="40" class="resistor"/>
+            <path d="M320 110 H420" class="wire"/>
+            <rect x="420" y="90" width="40" height="40" class="resistor"/>
+            <path d="M460 110 H560" class="wire"/>
+            <circle cx="40" cy="110" r="12" stroke="#000" fill="none"/>
+            <!-- Amperemeter -->
+            <circle cx="100" cy="70" r="16" class="meter-circle"/>
+            <text x="100" y="70" class="meter-text">A</text>
+            <!-- Voltmeter -->
+            <circle cx="500" cy="70" r="16" class="meter-circle"/>
+            <text x="500" y="70" class="meter-text">V</text>
+            <defs>
+              <path id="seriPath" d="M40 110 H560" fill="none"/>
+            </defs>
+          </svg>
+        </div>
+
+        <div class="col card">
+          <h4>Rangkaian Paralel</h4>
+          <svg id="parSVG" viewBox="0 0 600 220" aria-label="Rangkaian paralel">
+            <path d="M40 60 H200" class="wire"/>
+            <path d="M40 160 H200" class="wire"/>
+            <rect x="200" y="40" width="40" height="40" class="resistor"/>
+            <rect x="200" y="140" width="40" height="40" class="resistor"/>
+            <path d="M240 60 H560" class="wire"/>
+            <path d="M240 160 H560" class="wire"/>
+            <circle cx="40" cy="110" r="12" stroke="#000" fill="none"/>
+            <!-- Amperemeter -->
+            <circle cx="140" cy="100" r="16" class="meter-circle"/>
+            <text x="140" y="100" class="meter-text">A</text>
+            <!-- Voltmeter -->
+            <circle cx="500" cy="100" r="16" class="meter-circle"/>
+            <text x="500" y="100" class="meter-text">V</text>
+            <defs>
+              <path id="parPathTop" d="M40 60 H560" fill="none"/>
+              <path id="parPathBottom" d="M40 160 H560" fill="none"/>
+            </defs>
+          </svg>
+        </div>
+
+        <div class="col card">
+          <h4>Rangkaian Campuran</h4>
+          <svg id="mixSVG" viewBox="0 0 700 240" aria-label="Rangkaian campuran">
+            <path d="M40 120 H200" class="wire"/>
+            <rect x="200" y="100" width="40" height="40" class="resistor"/>
+            <path d="M240 120 H300" class="wire"/>
+            <path d="M300 120 V60 H420 V120" class="wire"/>
+            <rect x="340" y="40" width="40" height="40" class="resistor"/>
+            <path d="M300 120 V180 H420 V120" class="wire"/>
+            <rect x="340" y="160" width="40" height="40" class="resistor"/>
+            <path d="M420 120 H660" class="wire"/>
+            <circle cx="40" cy="120" r="12" stroke="#000" fill="none"/>
+            <!-- Amperemeter -->
+            <circle cx="140" cy="80" r="16" class="meter-circle"/>
+            <text x="140" y="80" class="meter-text">A</text>
+            <!-- Voltmeter -->
+            <circle cx="600" cy="80" r="16" class="meter-circle"/>
+            <text x="600" y="80" class="meter-text">V</text>
+            <defs>
+              <path id="mixPath" d="M40 120 H660" fill="none"/>
+              <path id="mixBranchTop" d="M300 120 V60 H420 V120" fill="none"/>
+              <path id="mixBranchBottom" d="M300 120 V180 H420 V120" fill="none"/>
+            </defs>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <footer>Silakan unduh / cetak halaman ini untuk Lembar Kerja Peserta Didik. Dikembangkan oleh ChatGPT.</footer>
+
+  <script>
+    function createMovingDot(svg, pathEl, color){
+      const ns = 'http://www.w3.org/2000/svg';
+      const dot = document.createElementNS(ns,'circle');
+      dot.setAttribute('r',6);
+      dot.setAttribute('fill',color||'#0b78d1');
+      svg.appendChild(dot);
+      return {dot, pathEl, progress:0};
+    }
+
+    function stepDot(item, speedFactor){
+      const path = item.pathEl;
+      const L = path.getTotalLength();
+      item.progress += 0.002 * speedFactor;
+      if(item.progress>1) item.progress -= 1;
+      const pt = path.getPointAtLength(item.progress * L);
+      item.dot.setAttribute('cx', pt.x);
+      item.dot.setAttribute('cy', pt.y);
+    }
+
+    const seriPath = document.querySelector('#seriPath');
+    const parPathTop = document.querySelector('#parPathTop');
+    const parPathBottom = document.querySelector('#parPathBottom');
+    const mixPath = document.querySelector('#mixPath');
+    const mixBranchTop = document.querySelector('#mixBranchTop');
+    const mixBranchBottom = document.querySelector('#mixBranchBottom');
+
+    const seriDot = createMovingDot(document.getElementById('seriSVG'), seriPath, '#0b78d1');
+    const parDot1 = createMovingDot(document.getElementById('parSVG'), parPathTop, '#d10b5c');
+    const parDot2 = createMovingDot(document.getElementById('parSVG'), parPathBottom, '#0bd160');
+    const mixDot1 = createMovingDot(document.getElementById('mixSVG'), mixPath, '#0b78d1');
+    const mixDot2 = createMovingDot(document.getElementById('mixSVG'), mixBranchTop, '#d10b5c');
+    const mixDot3 = createMovingDot(document.getElementById('mixSVG'), mixBranchBottom, '#0bd160');
+
+    let animRunning = false;
+    let speedInput = document.getElementById('speed');
+
+    function animate(){
+      if(!animRunning) return;
+      const speedFactor = parseFloat(speedInput.value);
+      stepDot(seriDot,speedFactor);
+      stepDot(parDot1,speedFactor);
+      stepDot(parDot2,speedFactor);
+      stepDot(mixDot1,speedFactor);
+      stepDot(mixDot2,speedFactor);
+      stepDot(mixDot3,speedFactor);
+      requestAnimationFrame(animate);
+    }
+
+    document.getElementById('playBtn').addEventListener('click',()=>{
+      animRunning=true;requestAnimationFrame(animate);
+    });
+    document.getElementById('pauseBtn').addEventListener('click',()=>{
+      animRunning=false;
+    });
+  </script>
+</body>
+</html>
